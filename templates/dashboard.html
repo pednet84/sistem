@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - BG Remover Pro{% endblock %}
+
+{% block content %}
+<div class="min-h-screen px-6 py-16 bg-gradient-to-br from-gray-900 via-black to-gray-800">
+    <div class="max-w-7xl mx-auto space-y-16">
+
+        <!-- Header -->
+        <div class="text-center animate-fade-in-down">
+            <h1 class="text-5xl font-extrabold text-white mb-4">🎨 Dashboard</h1>
+            <p class="text-xl text-gray-300">
+                Bem-vindo de volta, <span class="text-purple-400">{{ session.username }}</span> 👋
+                Pronto para remover alguns fundos?
+            </p>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="glass backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl p-10 animate-fade-in-up">
+            <h2 class="text-3xl font-bold text-white text-center mb-8">📤 Upload Nova Imagem</h2>
+
+            <div id="upload-area"
+                 class="upload-area relative p-12 rounded-2xl cursor-pointer border-2 border-dashed border-white/20 hover:border-purple-400 hover:scale-[1.02] transition-all duration-300 text-center"
+                 ondrop="dropHandler(event)"
+                 ondragover="dragOverHandler(event)"
+                 onclick="document.getElementById('file-input').click()">
+
+                <div id="upload-content">
+                    <div class="text-6xl mb-4 animate-bounce">📁</div>
+                    <p class="text-lg text-white font-medium mb-2">Arraste e solte sua imagem aqui</p>
+                    <p class="text-gray-400 mb-6">ou clique para selecionar um arquivo</p>
+                    <div class="inline-block px-8 py-3 rounded-xl font-semibold text-white
+                                bg-gradient-to-r from-purple-600 to-blue-500 shadow-md
+                                hover:shadow-purple-500/40 hover:scale-[1.03] transition-all duration-300">
+                        Escolher Arquivo
+                    </div>
+                </div>
+
+                <div id="preview-container" class="hidden">
+                    <img id="preview-image" class="max-w-full max-h-64 rounded-xl mx-auto mb-4 shadow-lg" />
+                    <p id="file-name" class="text-white font-medium mb-4"></p>
+                    <button id="process-btn"
+                            class="w-full py-4 rounded-xl font-bold text-white
+                                   bg-gradient-to-r from-pink-500 to-purple-600
+                                   shadow-lg hover:scale-[1.02] hover:shadow-pink-500/40 transition-all duration-300">
+                        🚀 Processar Imagem
+                    </button>
+                </div>
+            </div>
+
+            <input type="file" id="file-input" accept="image/*" class="hidden" onchange="handleFileSelect(event)" />
+        </div>
+
+        <!-- Processing Status -->
+        <div id="processing-status" class="hidden glass backdrop-blur-xl p-8 rounded-2xl text-center animate-pulse">
+            <div class="animate-spin text-4xl mb-4">⚙️</div>
+            <h3 class="text-xl font-bold text-white mb-2">Processando sua imagem...</h3>
+            <p class="text-gray-400">Nossa IA está trabalhando duro para remover o fundo!</p>
+        </div>
+
+        <!-- Results Section -->
+        <div id="result-section" class="hidden glass backdrop-blur-xl p-10 rounded-3xl shadow-2xl animate-fade-in-up">
+            <h3 class="text-3xl font-bold text-white text-center mb-8">✨ Resultado</h3>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="text-center">
+                    <h4 class="text-gray-400 mb-2">Imagem Original</h4>
+                    <img id="original-preview" class="w-full rounded-xl border border-white/10 shadow-lg" />
+                </div>
+                <div class="text-center">
+                    <h4 class="text-gray-400 mb-2">Fundo Removido</h4>
+                    <img id="processed-preview"
+                         class="w-full rounded-xl border border-white/10 shadow-lg"
+                         style="background: repeating-conic-gradient(#808080 0% 25%, transparent 0% 50%) 50% / 20px 20px;" />
+                </div>
+            </div>
+            <div class="text-center mt-8">
+                <a id="download-link"
+                   class="inline-block px-12 py-4 rounded-xl font-bold text-white
+                          bg-gradient-to-r from-purple-600 to-blue-500
+                          shadow-lg hover:scale-[1.03] hover:shadow-blue-500/40 transition-all duration-300">
+                    💾 Download Imagem
+                </a>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        {% if images %}
+        <div id="history-section" class="animate-fade-in-up">
+            <h2 class="text-3xl font-bold text-white text-center mb-10">📚 Suas Imagens Processadas</h2>
+            <div id="history-grid" class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                {% for image in images %}
+                <div class="glass p-4 rounded-2xl text-center hover:scale-[1.02] transition-all duration-300">
+                    <div class="aspect-square bg-gray-800/50 rounded-xl mb-4 overflow-hidden">
+                        <img src="{{ url_for('download_image', filename=image.processed_filename) }}"
+                             alt="{{ image.original_filename }}"
+                             class="w-full h-full object-cover"
+                             style="background: repeating-conic-gradient(#808080 0% 25%, transparent 0% 50%) 50% / 20px 20px;" />
+                    </div>
+                    <h3 class="text-white font-medium text-sm mb-2 truncate">{{ image.original_filename }}</h3>
+                    <p class="text-gray-400 text-xs mb-4">{{ image.processed_at.strftime('%d/%m/%Y %H:%M') }}</p>
+                    <a href="{{ url_for('download_image', filename=image.processed_filename) }}"
+                       class="inline-block px-4 py-2 rounded-lg text-sm font-medium text-white
+                              bg-gradient-to-r from-purple-600 to-pink-500
+                              hover:scale-[1.05] transition-all duration-300">
+                        Download
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div id="empty-history" class="text-center glass p-12 rounded-3xl animate-fade-in-up">
+            <div class="text-6xl mb-4">🎯</div>
+            <h3 class="text-2xl font-bold text-white mb-4">Comece Agora!</h3>
+            <p class="text-gray-400">Você ainda não processou nenhuma imagem. Faça upload da sua primeira imagem acima!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+/* Glass effect */
+.glass {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+/* Animations */
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(30px);} to { opacity: 1; transform: translateY(0);} }
+@keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px);} to { opacity: 1; transform: translateY(0);} }
+.animate-fade-in-up { animation: fadeInUp 0.8s ease-out; }
+.animate-fade-in-down { animation: fadeInDown 0.8s ease-out; }
+</style>
+
+<script>
+let selectedFile = null;
+
+function dragOverHandler(ev) {
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect = "copy";
+}
+
+function dropHandler(ev) {
+    ev.preventDefault();
+    const files = ev.dataTransfer.files;
+    if (files.length > 0) {
+        handleFile(files[0]);
+    }
+}
+
+function handleFileSelect(event) {
+    const file = event.target.files[0];
+    if (file) {
+        handleFile(file);
+    }
+}
+
+function handleFile(file) {
+    selectedFile = file;
+    if (!file.type.startsWith('image/')) {
+        alert('Por favor, selecione um arquivo de imagem válido.');
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById('upload-content').classList.add('hidden');
+        document.getElementById('preview-container').classList.remove('hidden');
+        document.getElementById('preview-image').src = e.target.result;
+        document.getElementById('file-name').textContent = file.name;
+    };
+    reader.readAsDataURL(file);
+}
+
+document.getElementById('process-btn').onclick = function() {
+    if (!selectedFile) return;
+    document.getElementById('processing-status').classList.remove('hidden');
+    document.getElementById('result-section').classList.add('hidden');
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+    fetch('/process', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include'
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('processing-status').classList.add('hidden');
+        if (data.success) {
+            document.getElementById('original-preview').src = document.getElementById('preview-image').src;
+            document.getElementById('processed-preview').src = data.download_url;
+            document.getElementById('download-link').href = data.download_url;
+            document.getElementById('result-section').classList.remove('hidden');
+            document.getElementById('upload-content').classList.remove('hidden');
+            document.getElementById('preview-container').classList.add('hidden');
+            document.getElementById('file-input').value = '';
+            selectedFile = null;
+            const historyGrid = document.getElementById('history-grid');
+            const emptyHistory = document.getElementById('empty-history');
+            if (emptyHistory) emptyHistory.remove();
+            if (historyGrid) {
+                const card = document.createElement('div');
+                card.className = "glass p-4 rounded-2xl text-center hover:scale-[1.02] transition-all duration-300";
+                card.innerHTML = `
+                    <div class="aspect-square bg-gray-800/50 rounded-xl mb-4 overflow-hidden">
+                        <img src="${data.download_url}" alt="${data.processed_filename}"
+                             class="w-full h-full object-cover"
+                             style="background: repeating-conic-gradient(#808080 0% 25%, transparent 0% 50%) 50% / 20px 20px;" />
+                    </div>
+                    <h3 class="text-white font-medium text-sm mb-2 truncate">${data.processed_filename}</h3>
+                    <p class="text-gray-400 text-xs mb-4">${new Date().toLocaleString()}</p>
+                    <a href="${data.download_url}"
+                       class="inline-block px-4 py-2 rounded-lg text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-pink-500 hover:scale-[1.05] transition-all duration-300">
+                        Download
+                    </a>
+                `;
+                historyGrid.prepend(card);
+            }
+        } else {
+            alert('Erro ao processar imagem: ' + data.error);
+        }
+    })
+    .catch(error => {
+        document.getElementById('processing-status').classList.add('hidden');
+        alert('Erro ao processar imagem: ' + error.message);
+    });
+};
+</script>
+{% endblock %}

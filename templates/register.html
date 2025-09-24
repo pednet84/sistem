@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Registro - BG Remover Pro{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center px-4 py-20">
+    <div class="max-w-md w-full">
+        <div class="card glass p-8 rounded-3xl glow">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-white neon-text mb-2 fade-once">✨ Criar Conta</h1>
+                <p class="text-gray-300 fade-once" style="animation-delay: 0.05s;">Comece sua jornada de remoção de fundos</p>
+            </div>
+
+            <form method="POST" class="space-y-6">
+                <div class="fade-once">
+                    <label for="username" class="block text-sm font-medium text-gray-200 mb-2">
+                        👤 Usuário
+                    </label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        required
+                        class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                        placeholder="Escolha um nome de usuário"
+                    >
+                </div>
+
+                <div class="fade-once" style="animation-delay: 0.1s;">
+                    <label for="email" class="block text-sm font-medium text-gray-200 mb-2">
+                        📧 Email
+                    </label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        required
+                        class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                        placeholder="seu.email@exemplo.com"
+                    >
+                </div>
+
+                <div class="fade-once" style="animation-delay: 0.2s;">
+                    <label for="password" class="block text-sm font-medium text-gray-200 mb-2">
+                        🔒 Senha
+                    </label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        required
+                        class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                        placeholder="Crie uma senha segura"
+                    >
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn-primary w-full py-4 rounded-xl text-lg font-bold text-white glow fade-once"
+                    style="animation-delay: 0.3s;"
+                >
+                    🎯 Criar Conta
+                </button>
+            </form>
+
+            <div class="mt-8 text-center fade-once" style="animation-delay: 0.4s;">
+                <p class="text-gray-300">
+                    Já tem uma conta?
+                    <a href="{{ url_for('login') }}" class="text-blue-400 hover:text-blue-300 font-medium transition-colors">
+                        Fazer login
+                    </a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Decorative elements -->
+        <div class="absolute top-20 right-10 w-40 h-40 bg-purple-500/10 rounded-full blur-xl floating"></div>
+        <div class="absolute bottom-20 left-10 w-28 h-28 bg-blue-500/10 rounded-full blur-xl floating" style="animation-delay: 1.5s;"></div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".fade-once").forEach((el, index) => {
+        el.style.opacity = "0";
+        el.style.animation = `fadeIn 0.6s ease forwards`;
+        el.style.animationDelay = el.getAttribute("style")?.match(/animation-delay:\s*([^;]+)/)?.[1] || (index * 0.1) + "s";
+    });
+});
+</script>
+
+<style>
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+{% endblock %}
